@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "meetflow": {
+      "type": "http",
+      "url": "https://mcp.meetflow.synlabs.pro/mcp"
+    }
+  }
+}

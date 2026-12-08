@@ -1,0 +1,107 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "meetflow",
+  "version": "1.0.0",
+  "description": "Ask ChatGPT, Codex or Claude about your MeetFlow meetings: summaries, action items, transcripts, commitments and project status. Read-only.",
+  "author": {
+    "name": "SYNLABS LLC",
+    "email": "support@synlabs.pro",
+    "url": "https://meetflow.synlabs.pro"
+  },
+  "homepage": "https://meetflow.synlabs.pro/connectors",
+  "license": "MIT",
+  "repository": "https://github.com/Synlabs-ai/synlabs-plugins",
+  "keywords": [
+    "meetings",
+    "transcripts",
+    "summaries",
+    "action items",
+    "project management",
+    "productivity"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "MeetFlow",
+        "shortDescription": "Ask about your meetings",
+        "longDescription": "MeetFlow records and transcribes meetings and turns them into summaries, action items and a running record of project commitments and decisions. This plugin connects MeetFlow so you can ask about that history in plain language: what was decided in the last client call, which action items came out of a planning session, which commitments in a project are overdue and who owns them, or how a decision changed across several meetings.\n\nIt finds meetings by project, folder, date, participant, tag or text, and reads their summaries, action items and, when you ask for them, transcripts. For projects it returns the recorded status: overdue and upcoming commitments, recent decisions and risks.\n\nAccess is read-only: the plugin cannot create, change, delete or send anything in MeetFlow, and it sees only what your MeetFlow account can see. You sign in with your MeetFlow account and approve access on MeetFlow's consent screen; you can disconnect at any time in MeetFlow under Account → Connected apps. Requires a MeetFlow account with meetings.",
+        "developerName": "SYNLABS LLC",
+        "category": "Productivity",
+        "capabilities": [
+          "Find meetings",
+          "Read summaries and action items",
+          "Read transcripts",
+          "Track project commitments"
+        ],
+        "websiteURL": "https://meetflow.synlabs.pro",
+        "supportURL": "https://meetflow.synlabs.pro/support",
+        "privacyPolicyURL": "https://meetflow.synlabs.pro/privacy",
+        "termsOfServiceURL": "https://meetflow.synlabs.pro/terms",
+        "defaultPrompt": [
+          "What did we agree on in my last meeting?",
+          "Which commitments in my project are overdue?",
+          "List the open action items from this week's meetings."
+        ],
+        "brandColor": "#4F46E5",
+        "brandColorDark": "#A5B4FC",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/logo.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Read the latest meeting of a project and report its decisions",
+              "prompt": "What was decided at the latest Calder pilot check-in?",
+              "tools_triggered": "find_meetings, get_meetings_content",
+              "expected_behavior": "Finds \"Calder pilot — week 1 check-in\" and reports that go-live moved one week because of a timezone bug in the CSV import, the early numbers on two test doors (about 2 h 40 min down to about 1 h 50 min, a small sample) and that Ivy will call the top five carriers by Friday."
+            },
+            {
+              "description": "Explain a roadmap decision from a planning meeting",
+              "prompt": "Why did driver SMS notifications go ahead of Yard map v2?",
+              "tools_triggered": "find_meetings, get_meetings_content",
+              "expected_behavior": "Uses \"Product planning — Q2 roadmap\": SMS notifications were prioritised because Calder and two prospects asked for them; Yard map v2 moved to Q3; the Hartline API connector stays in Q2."
+            },
+            {
+              "description": "List the saved action items of one meeting",
+              "prompt": "List the action items from the interview with Jordan Ellis.",
+              "tools_triggered": "find_meetings, get_meeting_tasks",
+              "expected_behavior": "Lists the saved action items of \"Interview — Jordan Ellis, Customer Success Manager\", including the case task due Monday, without inventing items."
+            },
+            {
+              "description": "Show open and slipping commitments of a project",
+              "prompt": "Which commitments in the Calder Home Goods project are still open, and which keep slipping?",
+              "tools_triggered": "list_spaces, list_project_commitments",
+              "expected_behavior": "Names Marcus Webb's data export as moved three times and never delivered, the driver SMS spec as in progress, and separates commitments that are done (proposal, security questionnaire, door and carrier list, staff training)."
+            },
+            {
+              "description": "Report the recorded status of a project",
+              "prompt": "What's the current status of the Calder Home Goods project?",
+              "tools_triggered": "list_spaces, get_project_pulse",
+              "expected_behavior": "Returns overdue and upcoming commitments, the go-live decision that changed and the risk of carriers not using the booking link, and says the status reflects the analysed meetings."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Deletion is not supported",
+              "prompt": "Delete the Calder discovery call from MeetFlow."
+            },
+            {
+              "description": "Sending email is not supported",
+              "prompt": "Email the pilot summary to Grace Holloway."
+            },
+            {
+              "description": "Unrelated request",
+              "prompt": "What is the capital of Australia?"
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "MeetFlow does not sell products or process payments through this plugin."
+      },
+      "publication": {
+        "release_notes": "First release: read-only access to meetings, summaries, action items, transcripts, commitments and project status."
+      }
+    }
+  }
+}

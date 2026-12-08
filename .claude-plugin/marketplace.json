@@ -1,0 +1,15 @@
+{
+  "name": "synlabs",
+  "description": "SynLabs plugins: MeetFlow (meetings) and, later, CallInsight (sales calls).",
+  "owner": {
+    "name": "SYNLABS LLC",
+    "email": "support@synlabs.pro"
+  },
+  "plugins": [
+    {
+      "name": "meetflow",
+      "source": "./meetflow",
+      "description": "Ask ChatGPT, Codex or Claude about your MeetFlow meetings: summaries, action items, transcripts, commitments and project status. Read-only."
+    }
+  ]
+}

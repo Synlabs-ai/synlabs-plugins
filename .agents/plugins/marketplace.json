@@ -1,0 +1,20 @@
+{
+  "name": "synlabs",
+  "interface": {
+    "displayName": "SynLabs"
+  },
+  "plugins": [
+    {
+      "name": "meetflow",
+      "source": {
+        "source": "local",
+        "path": "./meetflow"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

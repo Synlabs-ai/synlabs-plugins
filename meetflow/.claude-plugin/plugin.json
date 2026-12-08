@@ -1,0 +1,27 @@
+{
+  "name": "meetflow",
+  "displayName": "MeetFlow",
+  "version": "1.0.0",
+  "description": "Ask ChatGPT, Codex or Claude about your MeetFlow meetings: summaries, action items, transcripts, commitments and project status. Read-only.",
+  "author": {
+    "name": "SYNLABS LLC",
+    "email": "support@synlabs.pro",
+    "url": "https://meetflow.synlabs.pro"
+  },
+  "homepage": "https://meetflow.synlabs.pro/connectors",
+  "license": "MIT",
+  "repository": "https://github.com/Synlabs-ai/synlabs-plugins",
+  "keywords": [
+    "meetings",
+    "transcripts",
+    "summaries",
+    "action items",
+    "project management",
+    "productivity"
+  ],
+  "icon": "./assets/icon.png",
+  "documentationUrl": "https://meetflow.synlabs.pro/connectors",
+  "supportUrl": "https://meetflow.synlabs.pro/support",
+  "privacyPolicyUrl": "https://meetflow.synlabs.pro/privacy",
+  "termsOfServiceUrl": "https://meetflow.synlabs.pro/terms"
+}
