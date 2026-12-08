@@ -1,0 +1,21 @@
+{
+  "$comment": "OpenAI build profile. build.py merges this into mcp.json inside the OpenAI ZIP: the portal reads authentication only from mcp.json and has no OAuth editor. The portable mcp.json in this repository stays plain because the Agent Plugins 1.0.0 schema does not allow per-server extensions. Endpoints and scope must match backend_litestar/services/oauth_server.py.",
+  "mcpServers": {
+    "meetflow": {
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "client": {
+              "mode": "dcr"
+            },
+            "registrationUrl": "https://meetflow.synlabs.pro/api/oauth/register",
+            "baseScopes": [
+              "meetflow:meetings:read"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
