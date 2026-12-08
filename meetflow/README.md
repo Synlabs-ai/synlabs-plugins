@@ -15,6 +15,7 @@ transcripts, project commitments and status. **Read-only**: it cannot create, ch
 | Path | For |
 |---|---|
 | `plugin.json`, `mcp.json` | OpenAI plugin (ChatGPT and Codex), Agent Plugins 1.0.0 format |
+| `openai-auth.json` | OpenAI build profile: OAuth (dynamic client registration) merged into the ZIP's `mcp.json` by `../build.py` |
 | `.claude-plugin/plugin.json`, `.mcp.json` | Claude plugin (Claude Code, claude.ai, Cowork) |
 | `skills/meetflow-meetings/SKILL.md` | How to answer questions about meetings with the MeetFlow tools |
 | `assets/` | Icon and logo |
