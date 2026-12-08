@@ -1,7 +1,7 @@
 {
   "name": "meetflow",
   "displayName": "MeetFlow",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Ask ChatGPT, Codex or Claude about your MeetFlow meetings: summaries, action items, transcripts, commitments and project status. Read-only.",
   "author": {
     "name": "SYNLABS LLC",
