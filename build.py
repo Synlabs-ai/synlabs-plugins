@@ -3,6 +3,7 @@
 Собрать ZIP плагина для OpenAI (каталог ChatGPT и Codex) из папки пакета, проверить его или разобрать уже загруженный.
 
   python3 plugins/build.py meetflow             → plugins/dist/meetflow-openai-<version>.zip и .sha256 рядом
+                                                (без имени — все пакеты: meetflow, callinsight)
   python3 plugins/build.py --check meetflow     только проверки, без ZIP
   python3 plugins/build.py --inspect FILE.zip   что внутри ZIP: версия, есть ли вход OAuth в mcp.json, хэши файлов
                                                 и совпадение с нынешней сборкой из этой папки
@@ -34,6 +35,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 INCLUDE = ("plugin.json", "mcp.json", "skills", "assets", "LICENSE", "README.md")
 FIXED_TIME = (1980, 1, 1, 0, 0, 0)
+PLUGINS = ("meetflow", "callinsight")
 
 # Поля extensions.com.openai.auth по документации OpenAI
 AUTH_TYPES = {"none", "oauth", "mixed", "api_key"}
@@ -246,11 +248,11 @@ if __name__ == "__main__":
             inspect(Path(p))
     elif args[:1] == ["--check"]:
         bad = 0
-        for plugin in args[1:] or ["meetflow"]:
+        for plugin in args[1:] or PLUGINS:
             problems = check(HERE / plugin)
             print(f"{plugin}: " + ("в порядке" if not problems else "\n- " + "\n- ".join(problems)))
             bad += bool(problems)
         sys.exit(1 if bad else 0)
     else:
-        for plugin in args or ["meetflow"]:
+        for plugin in args or PLUGINS:
             build(plugin)
