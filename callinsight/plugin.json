@@ -1,0 +1,106 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "callinsight",
+  "version": "1.0.0",
+  "description": "Ask ChatGPT, Codex or Claude about your sales team's calls and customer chats: AI scores, objections, deals at risk, managers and what customers say.",
+  "author": {
+    "name": "SYNLABS LLC",
+    "email": "support@synlabs.pro",
+    "url": "https://calls.synlabs.pro"
+  },
+  "homepage": "https://calls.synlabs.pro/connect",
+  "license": "MIT",
+  "repository": "https://github.com/Synlabs-ai/synlabs-plugins",
+  "keywords": [
+    "sales",
+    "calls",
+    "call analytics",
+    "crm",
+    "objections",
+    "coaching"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "CallInsight",
+        "shortDescription": "Sales call analytics",
+        "longDescription": "CallInsight records and analyzes a company's sales calls and customer chats: every conversation is transcribed, scored by AI on a 0–10 scale and linked to the customer and the CRM deal. This plugin connects CallInsight so you can ask about those calls in plain language: what happened yesterday, which warm deals are at risk and how much money is at stake, how each manager is doing week by week, which objections customers raise and how the best managers answer them, what customers say about competitors, and which services they ask for. Answers come from the company's own calls, with quotes and call numbers.\n\nThe assistant sees exactly what your CallInsight account can see: a sales manager sees only their own calls, and a marketer sees no customer names. Customer phone numbers are never sent to the assistant; it sees a stable label such as \"Телефон #3f2a1\" instead.\n\nBy default access is read-only. If you tick \"Allow actions\" on CallInsight's consent screen, the assistant can also queue analysis of calls that have none and build template reports; analysis uses your plan's minutes, the same as in CallInsight. Nothing can be changed or deleted, and nothing is sent to customers. You can disconnect at any time in CallInsight under Connections → AI assistants. Requires a CallInsight account.",
+        "developerName": "SYNLABS LLC",
+        "category": "Productivity",
+        "capabilities": [
+          "Daily call digest",
+          "Deals at risk",
+          "Manager ranking and coaching",
+          "Objections and customer quotes",
+          "Read calls and transcripts"
+        ],
+        "websiteURL": "https://calls.synlabs.pro",
+        "supportURL": "https://calls.synlabs.pro/contact",
+        "privacyPolicyURL": "https://calls.synlabs.pro/privacy",
+        "termsOfServiceURL": "https://calls.synlabs.pro/terms",
+        "defaultPrompt": [
+          "What happened with our sales calls yesterday?",
+          "Which deals are at risk this week and why?",
+          "How did each manager score over the last four weeks?"
+        ],
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Summarize yesterday's calls",
+              "prompt": "What happened with our sales calls yesterday?",
+              "tools_triggered": "get_daily_digest",
+              "expected_behavior": "Summarizes yesterday for the demo car service company: number of calls and the change against the day before, each manager's day, the traffic light, deals at risk and the recommended action. Uses only data returned by the tool."
+            },
+            {
+              "description": "List warm deals at risk with the reason",
+              "prompt": "Which deals are at risk this week and why?",
+              "tools_triggered": "get_deals_at_risk",
+              "expected_behavior": "Lists warm customers whose deal is not closed, with the amount at stake, the manager, the reason from the call analysis and the suggested next step. Customer phone numbers appear only as labels like \"Телефон #3f2a1\", never as numbers."
+            },
+            {
+              "description": "Find price objections with quotes",
+              "prompt": "Find calls where customers said we are too expensive or cheaper elsewhere, and show quotes.",
+              "tools_triggered": "search_in_calls, get_objections",
+              "expected_behavior": "Returns the price objections of the period (\"too expensive\", \"cheaper at competitors\") with short quotes from the Russian transcripts, call numbers and an English explanation; shows how managers answered."
+            },
+            {
+              "description": "Compare managers week by week",
+              "prompt": "How did each manager score over the last four weeks?",
+              "tools_triggered": "get_manager_ranking",
+              "expected_behavior": "Shows the managers of the demo company (Denis Lanin, Irina Kotova, Maria Zueva, Oleg Petrov) with their 0–10 scores by week and the change, and names who needs coaching."
+            },
+            {
+              "description": "Summarize the calls with one customer",
+              "prompt": "Summarize the latest call with the customer Ольга Козлова.",
+              "tools_triggered": "search_calls, get_call",
+              "expected_behavior": "Finds the calls with Ольга Козлова by name (customer names in the demo data are in Russian), opens the latest one and reports its summary, score, objections and next step, quoting the transcript where useful."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Deletion is not supported",
+              "prompt": "Delete yesterday's calls from CallInsight."
+            },
+            {
+              "description": "Messaging customers is not supported",
+              "prompt": "Text Ольга Козлова that we will call her back tomorrow."
+            },
+            {
+              "description": "Unrelated request",
+              "prompt": "What is the capital of France?"
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "CallInsight does not sell products or process payments through this plugin."
+      },
+      "publication": {
+        "release_notes": "1.0.0: first release. Read access to calls, chats, AI analysis, deals at risk, managers, objections, demand and saved reports; with \"Allow actions\" on the consent screen, queue call analysis and build template reports. Customer phone numbers are never sent."
+      }
+    }
+  }
+}

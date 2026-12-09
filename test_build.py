@@ -80,6 +80,38 @@ def test_zip_has_auth_and_no_claude_files_and_is_reproducible():
     assert mcp["mcpServers"]["meetflow"]["extensions"]["com.openai"]["auth"]["type"] == "oauth"
 
 
+def test_callinsight_package_passes_with_read_scope_only():
+    assert build.check(HERE / "callinsight") == []
+    auth = build.openai_mcp(HERE / "callinsight")["mcpServers"]["callinsight"]["extensions"]["com.openai"]["auth"]
+    assert auth["client"] == {"mode": "dcr"}
+    assert auth["baseScopes"] == ["calls:read"]            # calls:run — только по отметке «Allow actions» на согласии
+    assert auth["registrationUrl"] == "https://calls.synlabs.pro/api/oauth/register"
+    portable = json.loads((HERE / "callinsight" / "mcp.json").read_text())
+    assert "extensions" not in portable["mcpServers"]["callinsight"]
+
+
+def test_every_plugin_is_in_both_marketplaces_and_manifests_agree():
+    claude = json.loads((HERE / ".claude-plugin" / "marketplace.json").read_text())
+    codex = json.loads((HERE / ".agents" / "plugins" / "marketplace.json").read_text())
+    assert {p["name"] for p in claude["plugins"]} == set(build.PLUGINS)
+    assert {p["name"] for p in codex["plugins"]} == set(build.PLUGINS)
+    for name in build.PLUGINS:
+        openai = json.loads((HERE / name / "plugin.json").read_text())
+        claude_manifest = json.loads((HERE / name / ".claude-plugin" / "plugin.json").read_text())
+        assert openai["name"] == claude_manifest["name"] == name
+        assert openai["version"] == claude_manifest["version"]
+        url = json.loads((HERE / name / "mcp.json").read_text())["mcpServers"][name]["url"]
+        assert json.loads((HERE / name / ".mcp.json").read_text())["mcpServers"][name]["url"] == url
+
+
+def test_packages_hold_no_phone_numbers():
+    import re
+    for name in build.PLUGINS:
+        for f in (HERE / name).rglob("*"):
+            if f.is_file() and f.suffix in (".json", ".md"):
+                assert not re.search(r"\+?\d[\d\s()-]{9,}\d", f.read_text(encoding="utf-8")), f
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_") and callable(fn):

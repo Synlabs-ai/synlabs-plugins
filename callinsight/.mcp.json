@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "callinsight": {
+      "type": "http",
+      "url": "https://calls.synlabs.pro/mcp"
+    }
+  }
+}

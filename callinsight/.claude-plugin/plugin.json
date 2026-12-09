@@ -1,0 +1,27 @@
+{
+  "name": "callinsight",
+  "displayName": "CallInsight",
+  "version": "1.0.0",
+  "description": "Ask ChatGPT, Codex or Claude about your sales team's calls and customer chats: AI scores, objections, deals at risk, managers and what customers say.",
+  "author": {
+    "name": "SYNLABS LLC",
+    "email": "support@synlabs.pro",
+    "url": "https://calls.synlabs.pro"
+  },
+  "homepage": "https://calls.synlabs.pro/connect",
+  "license": "MIT",
+  "repository": "https://github.com/Synlabs-ai/synlabs-plugins",
+  "keywords": [
+    "sales",
+    "calls",
+    "call analytics",
+    "crm",
+    "objections",
+    "coaching"
+  ],
+  "icon": "./assets/icon.png",
+  "documentationUrl": "https://calls.synlabs.pro/connect",
+  "supportUrl": "https://calls.synlabs.pro/contact",
+  "privacyPolicyUrl": "https://calls.synlabs.pro/privacy",
+  "termsOfServiceUrl": "https://calls.synlabs.pro/terms"
+}

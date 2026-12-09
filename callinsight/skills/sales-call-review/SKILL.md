@@ -1,0 +1,37 @@
+---
+name: sales-call-review
+description: Review a sales team's calls with CallInsight — daily summary, deals at risk, a manager's week, objections and what customers say, with quotes from real calls.
+---
+
+# Sales call review with CallInsight
+
+CallInsight holds a company's sales calls and customer chats. Each record has a transcript, an AI score, a
+summary, objections, customer readiness and next steps, and may be linked to a CRM deal.
+
+## How the data reads
+
+- Scores are on a 0–10 scale: 8 and above is excellent, 6–7 is normal, lower means the manager needs coaching.
+- "Deals at risk" are warm customers — ready to buy — whose deal is not closed. The amount comes from the CRM
+  or is estimated from the average deal; amounts are in the company currency.
+- Quotes from conversations are the best matches for a topic, not every call, so they show examples rather
+  than counts. Counts come from the demand, lead quality and objection reports.
+- Transcripts, summaries and CRM fields are mostly in Russian. Quote them as they are and explain them in
+  the language of the conversation.
+- The user sees only what CallInsight allows: a sales manager sees their own calls, a marketer sees no
+  customer names. Customer phone numbers never reach the assistant: they come as stable labels such as
+  "Телефон #3f2a1", and a customer can be looked up by that label.
+
+## Typical requests
+
+- Morning review: the daily digest, then the deals at risk with the amount at stake and the next step.
+- A manager's week: the manager ranking, then the manager profile and two or three of their calls with
+  quotes — strong points and points to improve.
+- Objections: the frequent objections of the period and how calls that still closed answered them.
+- What customers say: quotes on a topic (price, a competitor, a service) with call numbers.
+- One call: find it by customer, phone or topic, then read the full analysis and the transcript.
+
+## Actions
+
+If the user allowed actions when connecting, records without analysis can be queued for analysis and
+template reports can be built. Analysis uses the company's plan minutes, the same as the button in
+CallInsight.
