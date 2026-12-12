@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "meetflow",
-  "version": "1.0.1",
+  "version": "1.0.3",
   "description": "Ask ChatGPT, Codex or Claude about your MeetFlow meetings: summaries, action items, transcripts, commitments and project status. Read-only.",
   "author": {
     "name": "SYNLABS LLC",
@@ -35,8 +35,8 @@
         ],
         "websiteURL": "https://meetflow.synlabs.pro",
         "supportURL": "https://meetflow.synlabs.pro/support",
-        "privacyPolicyURL": "https://meetflow.synlabs.pro/privacy",
-        "termsOfServiceURL": "https://meetflow.synlabs.pro/terms",
+        "privacyPolicyURL": "https://meetflow.synlabs.pro/privacy?lang=en",
+        "termsOfServiceURL": "https://meetflow.synlabs.pro/terms?lang=en",
         "defaultPrompt": [
           "What did we agree on in my last meeting?",
           "Which commitments in my project are overdue?",
@@ -100,7 +100,7 @@
         "commerce_description": "MeetFlow does not sell products or process payments through this plugin."
       },
       "publication": {
-        "release_notes": "1.0.1: the package now declares OAuth (dynamic client registration) in mcp.json for the OpenAI portal. No tool changes: read-only access to meetings, summaries, action items, transcripts, commitments and project status."
+        "release_notes": "1.0.3: the privacy policy and terms links always open the English (international) edition, wherever the reviewer is; the OAuth configuration in mcp.json names the authorization and token endpoints explicitly. No tool or scope changes. Read-only access to meetings, summaries, action items, transcripts, commitments and project status."
       }
     }
   }
