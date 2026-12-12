@@ -12,7 +12,9 @@
             "registrationUrl": "https://meetflow.synlabs.pro/api/oauth/register",
             "baseScopes": [
               "meetflow:meetings:read"
-            ]
+            ],
+            "authorizationUrl": "https://meetflow.synlabs.pro/api/oauth/authorize",
+            "tokenUrl": "https://meetflow.synlabs.pro/api/oauth/token"
           }
         }
       }
