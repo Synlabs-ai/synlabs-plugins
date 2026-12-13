@@ -84,10 +84,26 @@ def test_callinsight_package_passes_with_read_scope_only():
     assert build.check(HERE / "callinsight") == []
     auth = build.openai_mcp(HERE / "callinsight")["mcpServers"]["callinsight"]["extensions"]["com.openai"]["auth"]
     assert auth["client"] == {"mode": "dcr"}
-    assert auth["baseScopes"] == ["calls:read"]            # calls:run — только по отметке «Allow actions» на согласии
+    assert auth["baseScopes"] == ["calls:read"]            # пакет только на чтение (N-0088)
     assert auth["registrationUrl"] == "https://calls.synlabs.pro/api/oauth/register"
+    assert auth["authorizationUrl"] == "https://calls.synlabs.pro/api/oauth/authorize"
+    assert auth["tokenUrl"] == "https://calls.synlabs.pro/api/oauth/token"
     portable = json.loads((HERE / "callinsight" / "mcp.json").read_text())
     assert "extensions" not in portable["mcpServers"]["callinsight"]
+
+
+def test_callinsight_is_read_only_in_texts_and_review_cases():
+    """Пока только чтение (владелец, 13 декабря): ни описание, ни сценарии проверки не обещают действий."""
+    manifest = json.loads((HERE / "callinsight" / "plugin.json").read_text())
+    oa = manifest["extensions"]["com.openai"]
+    assert manifest["version"] == "1.0.1"
+    text = json.dumps(manifest, ensure_ascii=False) + (HERE / "callinsight" / "README.md").read_text() \
+        + (HERE / "callinsight" / "skills" / "sales-call-review" / "SKILL.md").read_text()
+    for word in ("Allow actions", "analyze_calls", "run_report_template", "plan minutes", "queue"):
+        assert word not in text, word
+    assert "read-only" in oa["interface"]["longDescription"].lower()
+    tools = " ".join(c["tools_triggered"] for c in oa["review"]["test_cases"]["positive"])
+    assert "analyze" not in tools and "run_report" not in tools
 
 
 def test_every_plugin_is_in_both_marketplaces_and_manifests_agree():

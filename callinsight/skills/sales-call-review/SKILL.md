@@ -30,8 +30,7 @@ summary, objections, customer readiness and next steps, and may be linked to a C
 - What customers say: quotes on a topic (price, a competitor, a service) with call numbers.
 - One call: find it by customer, phone or topic, then read the full analysis and the transcript.
 
-## Actions
+## Read-only
 
-If the user allowed actions when connecting, records without analysis can be queued for analysis and
-template reports can be built. Analysis uses the company's plan minutes, the same as the button in
-CallInsight.
+The plugin only reads. If the user asks to delete calls, change data or contact a customer, say that this is
+done in CallInsight itself, not through the assistant.
