@@ -19,7 +19,7 @@ summary, objections, customer readiness and next steps, and may be linked to a C
   the language of the conversation.
 - The user sees only what CallInsight allows: a sales manager sees their own calls, a marketer sees no
   customer names. Customer phone numbers never reach the assistant: they come as stable labels such as
-  "Телефон #3f2a1", and a customer can be looked up by that label.
+  "Phone #3f2a1", and a customer can be looked up by that label.
 
 ## Typical requests
 
