@@ -5,7 +5,7 @@ Official plugins of [SynLabs](https://meetflow.synlabs.pro) products for ChatGPT
 | Plugin | What it does | MCP server |
 |---|---|---|
 | [`meetflow`](meetflow/) | Ask about your MeetFlow meetings: summaries, action items, transcripts, project commitments and status. Read-only. | `https://mcp.meetflow.synlabs.pro/mcp` |
-| [`callinsight`](callinsight/) | Ask about your sales team's calls and customer chats: AI scores, objections, deals at risk, managers and customer quotes. Read-only by default; actions only if allowed on the consent screen. | `https://calls.synlabs.pro/mcp` |
+| [`callinsight`](callinsight/) | Ask about your sales team's calls and customer chats: AI scores, objections, deals at risk, managers and customer quotes. Read-only. | `https://calls.synlabs.pro/mcp` |
 
 ## Install
 

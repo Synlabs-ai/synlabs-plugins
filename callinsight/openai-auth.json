@@ -1,5 +1,5 @@
 {
-  "$comment": "OpenAI build profile. build.py merges this into mcp.json inside the OpenAI ZIP: the portal reads authentication only from mcp.json and has no OAuth editor. The portable mcp.json in this repository stays plain because the Agent Plugins 1.0.0 schema does not allow per-server extensions. Endpoints and scopes must match oauth.py in neskuchny/meetflow_analytics-MVP-v4.0; calls:run is granted only when the user ticks \"Allow actions\" on the consent screen.",
+  "$comment": "OpenAI build profile. build.py merges this into mcp.json inside the OpenAI ZIP: the portal reads authentication only from mcp.json and has no OAuth editor. The portable mcp.json in this repository stays plain because the Agent Plugins 1.0.0 schema does not allow per-server extensions. Endpoints and scopes must match oauth.py in neskuchny/meetflow_analytics-MVP-v4.0; The plugin is read-only: baseScopes is calls:read only, and production runs with CALLINSIGHT_MCP_READONLY=1, which removes the actions option from the consent screen.",
   "mcpServers": {
     "callinsight": {
       "extensions": {
@@ -12,7 +12,9 @@
             "registrationUrl": "https://calls.synlabs.pro/api/oauth/register",
             "baseScopes": [
               "calls:read"
-            ]
+            ],
+            "authorizationUrl": "https://calls.synlabs.pro/api/oauth/authorize",
+            "tokenUrl": "https://calls.synlabs.pro/api/oauth/token"
           }
         }
       }

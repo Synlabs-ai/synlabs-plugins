@@ -5,11 +5,10 @@ customer chat is transcribed, scored by AI on a 0–10 scale and linked to the c
 happened yesterday, which warm deals are at risk, how each manager is doing, which objections customers raise and
 what they say about competitors.
 
-- MCP server: `https://calls.synlabs.pro/mcp` (Streamable HTTP, OAuth 2.1 with dynamic client registration)
+- MCP server: `https://calls.synlabs.pro/mcp` (Streamable HTTP, OAuth 2.1 with dynamic client registration; read-only)
 - Sign-in: your CallInsight account; approve access on CallInsight's consent screen
-- Access: what your account can see. **Read-only by default**; tick "Allow actions" on the consent screen to also let
-  the assistant queue call analysis and build template reports (uses your plan's minutes). Nothing can be changed or
-  deleted, and nothing is sent to customers. Customer phone numbers are never sent to the assistant.
+- Access: what your account can see. **Read-only**: the plugin cannot create, change, delete or send anything in
+  CallInsight, and nothing is sent to customers. Customer phone numbers are never sent to the assistant.
 - Disconnect: CallInsight → Connections → AI assistants
 - Documentation: https://calls.synlabs.pro/connect
 - Support: https://calls.synlabs.pro/contact
