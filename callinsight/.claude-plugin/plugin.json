@@ -1,7 +1,7 @@
 {
   "name": "callinsight",
   "displayName": "CallInsight",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "description": "Ask Claude about your sales team's calls and customer chats: team totals, single-call analysis, objections, deals at risk and what customers say. Read-only. CallInsight does not record calls: it analyzes recordings your company's phone system already makes, or files your company uploads. Your company must tell customers and its own employees that calls are recorded and analyzed.",
   "author": {
     "name": "SYNLABS LLC",

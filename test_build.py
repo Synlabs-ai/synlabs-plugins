@@ -202,7 +202,7 @@ def test_callinsight_is_read_only_in_texts_and_review_cases():
     """Пока только чтение (владелец, 13 декабря): ни описание, ни сценарии проверки не обещают действий."""
     manifest = json.loads((HERE / "callinsight" / "plugin.json").read_text())
     oa = manifest["extensions"]["com.openai"]
-    assert manifest["version"] == "1.0.6"
+    assert manifest["version"] == "1.0.7"
     assert oa["interface"]["category"] == "Data & Analytics"         # список OpenAI: plugin_category_unknown
     text = json.dumps(manifest, ensure_ascii=False) + (HERE / "callinsight" / "README.md").read_text() \
         + (HERE / "callinsight" / "skills" / "sales-call-review" / "SKILL.md").read_text()
@@ -240,6 +240,37 @@ def test_callinsight_scores_no_named_employee_and_says_who_records():
         where = " ".join(where.split())
         assert "does not record calls" in where
         assert "recorded and analyzed" in where
+
+
+def test_callinsight_texts_carry_no_setup_steps_or_file_names():
+    """Каталог Claude отклонил CallInsight 1.0.6: «Remove install steps, download and shell commands, package manager
+    names such as npm, variables such as $TOKEN, and names of settings or credentials files such as .mcp.json from
+    every file, including the README and plugin.json» — указан README (таблица файлов пакета и раздел Install).
+    Проверка каталога ищет слова, поэтому тест тоже по словам: в текстах пакета нет шагов установки, команд, имён
+    файлов и переменных. Как подключить — в документации по ссылке и в README репозитория."""
+    import re
+    root = HERE / "callinsight"
+    readme = (root / "README.md").read_text()
+    assert len(readme.split()) >= 40                                   # каталог показывает README как описание
+    banned = (r"\binstall", r"\bnpm\b", r"\bpip\b", r"\bcurl\b", r"claude mcp", r"/plugin\b", r"marketplace",
+              r"\.json\b", r"\.md\b", r"\.py\b", r"\$[A-Z{]", r"[A-Z]{3,}_[A-Z_]{3,}", r"--[a-z]", r"\bhooks?\b",
+              r"SessionStart", r"&#\d", r"window\.")
+    texts = {"README.md": readme,
+             "SKILL.md": (root / "skills" / "sales-call-review" / "SKILL.md").read_text(),
+             "LICENSE": (root / "LICENSE").read_text()}
+    for f in (root / "plugin.json", root / ".claude-plugin" / "plugin.json", root / "openai-auth.json",
+              root / "mcp.json", root / ".mcp.json"):
+        # В JSON проверяются значения-тексты: ссылка на схему формата — обязательное поле, а не текст пакета
+        d = json.loads(f.read_text()); d.pop("$schema", None)
+        texts[f.name] = json.dumps(d, ensure_ascii=False)
+    for name, text in texts.items():
+        for pattern in banned:
+            found = re.search(pattern, text, flags=0 if "A-Z" in pattern else re.I)
+            assert not found, (name, pattern, found.group(0))
+    assert "$comment" not in json.loads((root / "openai-auth.json").read_text())
+    # Ссылки в README — только обычные [текст](адрес) без пробела в адресе
+    for target in re.findall(r"\]\(([^)]*)\)", readme):
+        assert target.startswith("https://") and " " not in target, target
 
 
 def test_every_plugin_is_in_both_marketplaces_and_manifests_agree():

@@ -76,6 +76,11 @@ def schema_errors(doc: dict, name: str) -> list[str]:
     return [f"{name}.json: {e.message}" for e in jsonschema.Draft202012Validator(schema).iter_errors(doc)]
 
 
+# Профиль входа CallInsight (callinsight/openai-auth.json) — пояснение живёт здесь, а не в самом файле: каталог Claude
+# отклонил 1.0.6 за тексты с именами файлов настроек и переменных («names of settings or credentials files»).
+# Адреса и права должны совпадать с oauth.py продукта. Пакет только на чтение: baseScopes — одно право calls:read,
+# прод работает с выключателем только чтения, который убирает «Allow actions» со страницы согласия. defaultScopes
+# задан явно: без него портал OpenAI запоминает права, найденные на сервере при загрузке ZIP, и просит их дальше.
 def openai_mcp(root: Path) -> dict:
     """mcp.json для ZIP OpenAI: переносимый mcp.json + extensions из openai-auth.json."""
     mcp = json.loads((root / "mcp.json").read_text(encoding="utf-8"))

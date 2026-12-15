@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "callinsight",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "description": "Ask ChatGPT, Codex or Claude about your sales team's calls and customer chats: AI analysis, objections, deals at risk and what customers say. Read-only. CallInsight does not record calls: it analyzes recordings your company's phone system already makes, or files your company uploads. Your company must tell customers and its own employees that calls are recorded and analyzed.",
   "author": {
     "name": "SYNLABS LLC",
@@ -97,7 +97,7 @@
         "commerce_description": "CallInsight does not sell products or process payments through this plugin."
       },
       "publication": {
-        "release_notes": "1.0.6: packaging only. No tool, listing or sign-in changes: read-only access, team totals and single-call analysis, customer phone numbers are never sent."
+        "release_notes": "1.0.7: the README describes the product only; setup steps live in the documentation. No tool, listing or sign-in changes: read-only access, team totals and single-call analysis, customer phone numbers are never sent."
       }
     }
   }
