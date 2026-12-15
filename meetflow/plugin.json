@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "meetflow",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "description": "Ask ChatGPT, Codex or Claude about your MeetFlow meetings: summaries, action items, transcripts, commitments and project status. Read-only: the plugin does not record. Tell everyone in a meeting before it is recorded.",
   "author": {
     "name": "SYNLABS LLC",
@@ -44,8 +44,8 @@
         ],
         "brandColor": "#4F46E5",
         "brandColorDark": "#A5B4FC",
-        "composerIcon": "./assets/icon.png",
-        "logo": "./assets/icon.png"
+        "composerIcon": "./.claude-plugin/icon.png",
+        "logo": "./.claude-plugin/icon.png"
       },
       "review": {
         "test_cases": {
