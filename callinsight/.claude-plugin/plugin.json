@@ -1,7 +1,7 @@
 {
   "name": "callinsight",
   "displayName": "CallInsight",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Ask ChatGPT, Codex or Claude about your sales team's calls and customer chats: AI scores, objections, deals at risk, managers and what customers say. Read-only.",
   "author": {
     "name": "SYNLABS LLC",
@@ -19,7 +19,7 @@
     "objections",
     "coaching"
   ],
-  "icon": "./assets/icon.png",
+  "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://calls.synlabs.pro/connect",
   "supportUrl": "https://calls.synlabs.pro/contact",
   "privacyPolicyUrl": "https://calls.synlabs.pro/privacy",

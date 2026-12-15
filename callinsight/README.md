@@ -22,7 +22,6 @@ what they say about competitors.
 | `openai-auth.json` | OpenAI build profile: OAuth (dynamic client registration) merged into the ZIP's `mcp.json` by `../build.py` |
 | `.claude-plugin/plugin.json`, `.mcp.json` | Claude plugin (Claude Code, claude.ai, Cowork) |
 | `skills/sales-call-review/SKILL.md` | How to read CallInsight data and answer typical questions |
-| `assets/icon.png` | Icon, 512 × 512 |
 
 ## Install
 
