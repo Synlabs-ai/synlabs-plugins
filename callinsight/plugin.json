@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "callinsight",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Ask ChatGPT, Codex or Claude about your sales team's calls and customer chats: AI scores, objections, deals at risk, managers and what customers say. Read-only.",
   "author": {
     "name": "SYNLABS LLC",
@@ -99,7 +99,7 @@
         "commerce_description": "CallInsight does not sell products or process payments through this plugin."
       },
       "publication": {
-        "release_notes": "1.0.2: listing category is Data & Analytics. No tool, scope or authentication changes: read-only access to calls, chats, AI analysis, deals at risk, managers, objections, demand and saved reports; customer phone numbers are never sent."
+        "release_notes": "1.0.3: the OAuth profile sets the requested scopes explicitly (calls:read only), so sign-in no longer asks for a scope the read-only server does not grant. Listing category is Data & Analytics. No tool changes: read-only access to calls, chats, AI analysis, deals at risk, managers, objections, demand and saved reports; customer phone numbers are never sent."
       }
     }
   }
