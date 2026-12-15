@@ -85,6 +85,8 @@ def test_callinsight_package_passes_with_read_scope_only():
     auth = build.openai_mcp(HERE / "callinsight")["mcpServers"]["callinsight"]["extensions"]["com.openai"]["auth"]
     assert auth["client"] == {"mode": "dcr"}
     assert auth["baseScopes"] == ["calls:read"]            # пакет только на чтение (N-0088)
+    # Явно: без defaultScopes портал запоминает права, найденные на сервере при загрузке ZIP, и просит их дальше
+    assert auth["defaultScopes"] == ["calls:read"]
     assert auth["registrationUrl"] == "https://calls.synlabs.pro/api/oauth/register"
     assert auth["authorizationUrl"] == "https://calls.synlabs.pro/api/oauth/authorize"
     assert auth["tokenUrl"] == "https://calls.synlabs.pro/api/oauth/token"
@@ -96,7 +98,7 @@ def test_callinsight_is_read_only_in_texts_and_review_cases():
     """Пока только чтение (владелец, 13 декабря): ни описание, ни сценарии проверки не обещают действий."""
     manifest = json.loads((HERE / "callinsight" / "plugin.json").read_text())
     oa = manifest["extensions"]["com.openai"]
-    assert manifest["version"] == "1.0.2"
+    assert manifest["version"] == "1.0.3"
     assert oa["interface"]["category"] == "Data & Analytics"         # список OpenAI: plugin_category_unknown
     text = json.dumps(manifest, ensure_ascii=False) + (HERE / "callinsight" / "README.md").read_text() \
         + (HERE / "callinsight" / "skills" / "sales-call-review" / "SKILL.md").read_text()

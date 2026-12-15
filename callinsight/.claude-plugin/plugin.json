@@ -1,7 +1,7 @@
 {
   "name": "callinsight",
   "displayName": "CallInsight",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Ask ChatGPT, Codex or Claude about your sales team's calls and customer chats: AI scores, objections, deals at risk, managers and what customers say. Read-only.",
   "author": {
     "name": "SYNLABS LLC",
