@@ -18,6 +18,8 @@ ZIP для OpenAI сборщик вливает в него блок extensions.
 
 Значок. Если манифест OpenAI ссылается на значок каталога Claude (.claude-plugin/icon.png), в ZIP этот файл кладётся
 как assets/icon.png, а ссылки в plugin.json переписываются на него: второй копии картинки в папке пакета нет.
+Если манифест OpenAI значок не называет вовсе, а он лежит в .claude-plugin/icon.png, в ZIP подставляются и файл, и
+поля logo и composerIcon: в папке пакета тогда ни один текст не называет файл картинки (правило каталога Claude).
 
 Перед сборкой — проверки, без которых портал откажет: схемы Agent Plugins 1.0.0 (если установлен jsonschema), длины
 полей листинга, ровно 5 положительных и 3 отрицательных сценария, четыре https-ссылки, иконки квадратные 48–4096 px,
@@ -95,10 +97,34 @@ def icon_refs(manifest: dict) -> dict[str, str]:
     return {key: str(ui[key]).removeprefix("./") for key in ICON_KEYS if ui.get(key)}
 
 
+def implied_icon(root: Path, manifest: dict) -> bool:
+    """Манифест OpenAI значок не называет, а значок каталога Claude в пакете есть: в ZIP он подставляется сам.
+
+    Так устроен пакет, в котором ни один текст не называет файл картинки. Каталог Claude отклонил CallInsight 1.0.5:
+    «The icon counts too if a skill or other text names an image file or points to the icon, so remove that text or
+    the icon» — на значок ссылались logo и composerIcon корневого plugin.json и icon манифеста Claude."""
+    refs = icon_refs(manifest)
+    return "logo" not in refs and "composerIcon" not in refs and (root / CLAUDE_ICON).is_file()
+
+
+def packed_icon_refs(root: Path, manifest: dict) -> dict[str, str]:
+    """Картинки манифеста OpenAI с учётом подставляемого значка: поле → путь от корня пакета."""
+    refs = icon_refs(manifest)
+    if implied_icon(root, manifest):
+        refs.update({"logo": CLAUDE_ICON, "composerIcon": CLAUDE_ICON})
+    return refs
+
+
 def openai_manifest(root: Path) -> bytes:
-    """plugin.json для ZIP OpenAI: ссылки на значок каталога Claude ведут на его копию в assets/."""
+    """plugin.json для ZIP OpenAI: ссылки на значок каталога Claude ведут на его копию в assets/; если манифест
+    значок не называет, а он лежит рядом с манифестом Claude, — logo и composerIcon подставляются."""
     raw = (root / "plugin.json").read_bytes()
-    if CLAUDE_ICON not in icon_refs(json.loads(raw)).values():
+    manifest = json.loads(raw)
+    if implied_icon(root, manifest):
+        ui = manifest.setdefault("extensions", {}).setdefault("com.openai", {}).setdefault("interface", {})
+        ui["composerIcon"] = ui["logo"] = f"./{ZIP_ICON}"
+        return (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    if CLAUDE_ICON not in icon_refs(manifest).values():
         return raw                                   # переписывать нечего — файл идёт в ZIP как есть
     text = raw.decode("utf-8").replace(f'"./{CLAUDE_ICON}"', f'"./{ZIP_ICON}"').replace(f'"{CLAUDE_ICON}"', f'"./{ZIP_ICON}"')
     if CLAUDE_ICON in icon_refs(json.loads(text)).values():
@@ -168,7 +194,7 @@ def check(root: Path) -> list[str]:
     for case in cases.get("positive", []):
         if not (case.get("prompt") and case.get("tools_triggered") and case.get("expected_behavior")):
             problems.append(f"positive case without prompt, tools_triggered or expected_behavior: {case.get('description')}")
-    refs = icon_refs(manifest)
+    refs = packed_icon_refs(root, manifest)
     for key in ("logo", "composerIcon"):
         if key not in refs:
             problems.append(f"interface.{key}: file missing")
@@ -216,7 +242,7 @@ def zip_entries(root: Path) -> list[tuple[str, bytes]]:
                 entries[rel] = openai_manifest(root)
             else:
                 entries[rel] = f.read_bytes()
-    if CLAUDE_ICON in icon_refs(json.loads((root / "plugin.json").read_bytes())).values():
+    if CLAUDE_ICON in packed_icon_refs(root, json.loads((root / "plugin.json").read_bytes())).values():
         entries[ZIP_ICON] = (root / CLAUDE_ICON).read_bytes()
     return sorted(entries.items())
 

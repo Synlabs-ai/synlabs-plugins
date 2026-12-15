@@ -98,12 +98,38 @@ def test_icon_is_where_the_claude_directory_looks_for_it():
     получил предупреждение «Move the icon to .claude-plugin/icon.png»."""
     for name in build.PLUGINS:
         root = HERE / name
-        assert json.loads((root / ".claude-plugin" / "plugin.json").read_text())["icon"] == "./" + build.CLAUDE_ICON, name
         icon = root / build.CLAUDE_ICON
         w, h = build.png_size(icon)
         assert w == h and 512 <= w <= 2048 and icon.stat().st_size < 2 * 1024 * 1024, name
-        assert build.icon_refs(json.loads((root / "plugin.json").read_text())) == {"logo": build.CLAUDE_ICON,
-                                                                                   "composerIcon": build.CLAUDE_ICON}, name
+        claude = json.loads((root / ".claude-plugin" / "plugin.json").read_text())
+        assert claude.get("icon", "./" + build.CLAUDE_ICON) == "./" + build.CLAUDE_ICON, name
+        manifest = json.loads((root / "plugin.json").read_text())
+        assert build.packed_icon_refs(root, manifest) == {"logo": build.CLAUDE_ICON,
+                                                          "composerIcon": build.CLAUDE_ICON}, name
+
+
+def test_callinsight_names_no_image_file_anywhere():
+    """Каталог Claude отклонил CallInsight 1.0.5: «In a new plugin, remove every image and font other than the icon. The
+    icon counts too if a skill or other text names an image file or points to the icon, so remove that text or the
+    icon». На значок ссылались logo и composerIcon корневого plugin.json и icon манифеста Claude. Теперь в папке пакета
+    ни один текст не называет файл картинки и не содержит полей со ссылкой на значок; сам значок каталог находит по
+    месту (.claude-plugin/icon.png — проверено `claude plugin validate --profile directory` без поля icon), а в ZIP для
+    OpenAI поля подставляет сборщик."""
+    import re
+    root = HERE / "callinsight"
+    media = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".ico", ".ttf", ".otf", ".woff", ".woff2")
+    assert [f.relative_to(root).as_posix() for f in root.rglob("*") if f.suffix.lower() in media] == [build.CLAUDE_ICON]
+    for f in root.rglob("*"):
+        if f.is_file() and f.suffix.lower() not in media:
+            text = f.read_text(encoding="utf-8")
+            assert not re.search(r"\.(png|jpe?g|gif|webp|svg|ico|ttf|otf|woff2?)\b", text, flags=re.I), f
+            assert not re.search(r"\bicon\b|\blogo\b|composerIcon", text, flags=re.I), f
+    assert "icon" not in json.loads((root / ".claude-plugin" / "plugin.json").read_text())
+    # Лицензия пакета — про CallInsight (до 1.0.6 в ней по ошибке стояли имя и условия MeetFlow)
+    licence = (root / "LICENSE").read_text()
+    assert "CallInsight" in licence and "calls.synlabs.pro/terms" in licence and "MeetFlow" not in licence
+    assert build.icon_refs(json.loads((root / "plugin.json").read_text())) == {}
+    assert build.check(root) == []
 
 
 def test_callinsight_zip_carries_the_icon_under_assets():
@@ -112,8 +138,14 @@ def test_callinsight_zip_carries_the_icon_under_assets():
     entries = dict(build.zip_entries(root))
     assert not any(n.startswith(".claude-plugin") for n in entries)
     assert entries[build.ZIP_ICON] == (root / build.CLAUDE_ICON).read_bytes()
-    ui = json.loads(entries["plugin.json"])["extensions"]["com.openai"]["interface"]
+    packed = json.loads(entries["plugin.json"])
+    ui = packed["extensions"]["com.openai"]["interface"]
     assert ui["logo"] == ui["composerIcon"] == "./" + build.ZIP_ICON
+    # Кроме двух подставленных полей, манифест в ZIP тот же, что в репозитории
+    del ui["logo"], ui["composerIcon"]
+    assert packed == json.loads((root / "plugin.json").read_text())
+    names = set(entries)
+    assert {"plugin.json", "mcp.json", "LICENSE", "README.md", build.ZIP_ICON} <= names
 
 
 def test_readme_does_not_name_bundled_images_as_code():
@@ -170,7 +202,7 @@ def test_callinsight_is_read_only_in_texts_and_review_cases():
     """Пока только чтение (владелец, 13 декабря): ни описание, ни сценарии проверки не обещают действий."""
     manifest = json.loads((HERE / "callinsight" / "plugin.json").read_text())
     oa = manifest["extensions"]["com.openai"]
-    assert manifest["version"] == "1.0.5"
+    assert manifest["version"] == "1.0.6"
     assert oa["interface"]["category"] == "Data & Analytics"         # список OpenAI: plugin_category_unknown
     text = json.dumps(manifest, ensure_ascii=False) + (HERE / "callinsight" / "README.md").read_text() \
         + (HERE / "callinsight" / "skills" / "sales-call-review" / "SKILL.md").read_text()
@@ -232,15 +264,16 @@ def test_plugin_folder_holds_only_the_images_it_uses():
     for name in build.PLUGINS:
         root = HERE / name
         claude_manifest = json.loads((root / ".claude-plugin" / "plugin.json").read_text())
-        used = {str(claude_manifest["icon"]).removeprefix("./")}
+        # Без поля icon каталог берёт значок по месту — .claude-plugin/icon.png
+        used = {str(claude_manifest.get("icon", build.CLAUDE_ICON)).removeprefix("./")}
         used |= {m.removeprefix("./") for m in re.findall(r"!\[[^\]]*\]\(([^)\s]+)\)", (root / "README.md").read_text(encoding="utf-8"))
                  if not m.startswith("http")}
         media = {str(f.relative_to(root)) for f in root.rglob("*") if f.is_file()
                  and f.suffix.lower() in (".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".ico", ".ttf", ".otf", ".woff", ".woff2")}
         assert media == used, (name, sorted(media - used), sorted(used - media))
-        openai = json.loads((root / "plugin.json").read_text())["extensions"]["com.openai"]["interface"]
+        refs = build.packed_icon_refs(root, json.loads((root / "plugin.json").read_text()))
         for key in ("logo", "composerIcon"):                     # ChatGPT берёт тот же файл, отдельной копии не нужно
-            assert str(openai[key]).removeprefix("./") in used, (name, key, openai[key])
+            assert refs[key] in used, (name, key, refs[key])
 
 
 def test_packages_hold_no_phone_numbers():
