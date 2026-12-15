@@ -121,6 +121,25 @@ def test_every_plugin_is_in_both_marketplaces_and_manifests_agree():
         assert json.loads((HERE / name / ".mcp.json").read_text())["mcpServers"][name]["url"] == url
 
 
+def test_plugin_folder_holds_only_the_images_it_uses():
+    """Каталог Claude отклонил MeetFlow 1.0.4: «Remove the images and fonts the plugin doesn't need» — в папке лежали
+    icon.png и его копия logo.png, а каталог читает только icon из манифеста Claude. В папке плагина — только те
+    картинки, на которые ссылается манифест Claude или README (Markdown-картинкой); шрифтов нет."""
+    import re
+    for name in build.PLUGINS:
+        root = HERE / name
+        claude_manifest = json.loads((root / ".claude-plugin" / "plugin.json").read_text())
+        used = {str(claude_manifest["icon"]).removeprefix("./")}
+        used |= {m.removeprefix("./") for m in re.findall(r"!\[[^\]]*\]\(([^)\s]+)\)", (root / "README.md").read_text(encoding="utf-8"))
+                 if not m.startswith("http")}
+        media = {str(f.relative_to(root)) for f in root.rglob("*") if f.is_file()
+                 and f.suffix.lower() in (".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".ico", ".ttf", ".otf", ".woff", ".woff2")}
+        assert media == used, (name, sorted(media - used), sorted(used - media))
+        openai = json.loads((root / "plugin.json").read_text())["extensions"]["com.openai"]["interface"]
+        for key in ("logo", "composerIcon"):                     # ChatGPT берёт тот же файл, отдельной копии не нужно
+            assert str(openai[key]).removeprefix("./") in used, (name, key, openai[key])
+
+
 def test_packages_hold_no_phone_numbers():
     import re
     for name in build.PLUGINS:
