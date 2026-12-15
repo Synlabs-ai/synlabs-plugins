@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "callinsight",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Ask ChatGPT, Codex or Claude about your sales team's calls and customer chats: AI scores, objections, deals at risk, managers and what customers say. Read-only.",
   "author": {
     "name": "SYNLABS LLC",
@@ -26,7 +26,7 @@
         "shortDescription": "Sales call analytics",
         "longDescription": "CallInsight records and analyzes a company's sales calls and customer chats: every conversation is transcribed, scored by AI on a 0–10 scale and linked to the customer and the CRM deal. This plugin connects CallInsight so you can ask about those calls in plain language: what happened yesterday, which warm deals are at risk and how much money is at stake, how each manager is doing week by week, which objections customers raise and how the best managers answer them, which services customers ask for, and which leads were marked wrongly in the CRM. Answers come from the company's own calls, with quotes and call numbers.\n\nThe assistant sees exactly what your CallInsight account can see: a sales manager sees only their own calls, and a marketer sees no customer names. Customer phone numbers are never sent to the assistant; it sees a stable label such as \"Phone #3f2a1\" instead and can open the customer's history by that label.\n\nAccess is read-only: the plugin cannot create, change, delete or send anything in CallInsight, and it sends nothing to customers. You sign in with your CallInsight account and approve access on CallInsight's consent screen; you can disconnect at any time in CallInsight under Connections → AI assistants. Requires a CallInsight account.",
         "developerName": "SYNLABS LLC",
-        "category": "Productivity",
+        "category": "Data & Analytics",
         "capabilities": [
           "Daily call digest",
           "Deals at risk",
@@ -99,7 +99,7 @@
         "commerce_description": "CallInsight does not sell products or process payments through this plugin."
       },
       "publication": {
-        "release_notes": "1.0.1: read-only — the plugin reads calls, chats, AI analysis, deals at risk, managers, objections, demand and saved reports, and cannot change, delete or send anything. The OAuth profile now names the authorization and token endpoints explicitly. Review cases use the fictional demo company Northgate Auto Care. Customer phone numbers are never sent."
+        "release_notes": "1.0.2: listing category is Data & Analytics. No tool, scope or authentication changes: read-only access to calls, chats, AI analysis, deals at risk, managers, objections, demand and saved reports; customer phone numbers are never sent."
       }
     }
   }

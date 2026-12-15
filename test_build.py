@@ -96,7 +96,8 @@ def test_callinsight_is_read_only_in_texts_and_review_cases():
     """Пока только чтение (владелец, 13 декабря): ни описание, ни сценарии проверки не обещают действий."""
     manifest = json.loads((HERE / "callinsight" / "plugin.json").read_text())
     oa = manifest["extensions"]["com.openai"]
-    assert manifest["version"] == "1.0.1"
+    assert manifest["version"] == "1.0.2"
+    assert oa["interface"]["category"] == "Data & Analytics"         # список OpenAI: plugin_category_unknown
     text = json.dumps(manifest, ensure_ascii=False) + (HERE / "callinsight" / "README.md").read_text() \
         + (HERE / "callinsight" / "skills" / "sales-call-review" / "SKILL.md").read_text()
     for word in ("Allow actions", "analyze_calls", "run_report_template", "plan minutes", "queue"):
