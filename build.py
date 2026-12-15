@@ -16,6 +16,9 @@ ZIP для OpenAI сборщик вливает в него блок extensions.
 В ZIP: plugin.json, mcp.json (с входом), skills/, assets/, LICENSE, README.md. Файлы Claude (.claude-plugin/, .mcp.json)
 и openai-auth.json в ZIP не идут. Сборка воспроизводимая: одни и те же файлы — один и тот же sha256 ZIP.
 
+Значок. Если манифест OpenAI ссылается на значок каталога Claude (.claude-plugin/icon.png), в ZIP этот файл кладётся
+как assets/icon.png, а ссылки в plugin.json переписываются на него: второй копии картинки в папке пакета нет.
+
 Перед сборкой — проверки, без которых портал откажет: схемы Agent Plugins 1.0.0 (если установлен jsonschema), длины
 полей листинга, ровно 5 положительных и 3 отрицательных сценария, четыре https-ссылки, иконки квадратные 48–4096 px,
 нет хуков, .app.json, учётных данных и заголовков сервера, у каждого сервера объявлен вход.
@@ -34,6 +37,12 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 INCLUDE = ("plugin.json", "mcp.json", "skills", "assets", "LICENSE", "README.md")
+# Значок каталога Claude. Правило каталога (текст находки ICON_MISSING в `claude plugin validate --profile directory`):
+# квадратный PNG в .claude-plugin/icon.png, 512–2048 px по стороне, до 2 МБ; SVG и WebP не принимаются. MeetFlow 1.0.5
+# со значком в assets/icon.png каталог отклонил: «Remove the images and fonts the plugin doesn't need».
+CLAUDE_ICON = ".claude-plugin/icon.png"
+ZIP_ICON = "assets/icon.png"                     # под этим именем значок лежит в ZIP для OpenAI
+ICON_KEYS = ("logo", "composerIcon", "logoDark", "composerIconDark")
 FIXED_TIME = (1980, 1, 1, 0, 0, 0)
 PLUGINS = ("meetflow", "callinsight")
 
@@ -78,6 +87,23 @@ def openai_mcp(root: Path) -> dict:
             raise ValueError(f"openai-auth.json: сервера {name} нет в mcp.json")
         merged["mcpServers"][name]["extensions"] = extra["extensions"]
     return merged
+
+
+def icon_refs(manifest: dict) -> dict[str, str]:
+    """Картинки, на которые ссылается манифест OpenAI: поле → путь от корня пакета."""
+    ui = manifest.get("extensions", {}).get("com.openai", {}).get("interface", {})
+    return {key: str(ui[key]).removeprefix("./") for key in ICON_KEYS if ui.get(key)}
+
+
+def openai_manifest(root: Path) -> bytes:
+    """plugin.json для ZIP OpenAI: ссылки на значок каталога Claude ведут на его копию в assets/."""
+    raw = (root / "plugin.json").read_bytes()
+    if CLAUDE_ICON not in icon_refs(json.loads(raw)).values():
+        return raw                                   # переписывать нечего — файл идёт в ZIP как есть
+    text = raw.decode("utf-8").replace(f'"./{CLAUDE_ICON}"', f'"./{ZIP_ICON}"').replace(f'"{CLAUDE_ICON}"', f'"./{ZIP_ICON}"')
+    if CLAUDE_ICON in icon_refs(json.loads(text)).values():
+        raise ValueError("plugin.json: ссылку на значок не удалось переписать для ZIP")
+    return text.encode("utf-8")
 
 
 def auth_problems(name: str, server: dict) -> list[str]:
@@ -142,14 +168,22 @@ def check(root: Path) -> list[str]:
     for case in cases.get("positive", []):
         if not (case.get("prompt") and case.get("tools_triggered") and case.get("expected_behavior")):
             problems.append(f"positive case without prompt, tools_triggered or expected_behavior: {case.get('description')}")
+    refs = icon_refs(manifest)
     for key in ("logo", "composerIcon"):
-        icon = root / str(ui.get(key, "")).removeprefix("./")
+        if key not in refs:
+            problems.append(f"interface.{key}: file missing")
+    for key, rel in refs.items():
+        icon = root / rel
         if not icon.is_file():
             problems.append(f"interface.{key}: file missing")
             continue
+        if rel != CLAUDE_ICON and not rel.startswith("assets/"):
+            problems.append(f"interface.{key}: {rel} is not packed — keep the icon at {CLAUDE_ICON} or under assets/")
         w, h = png_size(icon)
         if w != h or not 48 <= w <= 4096 or icon.stat().st_size > 5 * 1024 * 1024:
             problems.append(f"{icon.name}: square, 48–4096 px, at most 5 MiB")
+    if CLAUDE_ICON in refs.values() and (root / ZIP_ICON).exists():
+        problems.append(f"{ZIP_ICON}: the icon already lives at {CLAUDE_ICON}; a second image is one the Claude directory refuses")
     servers = mcp.get("mcpServers", {})
     if len(servers) != 1:
         problems.append("mcp.json: exactly one MCP server for plugin-level review cases")
@@ -170,15 +204,21 @@ def check(root: Path) -> list[str]:
 
 
 def zip_entries(root: Path) -> list[tuple[str, bytes]]:
-    entries = []
+    entries: dict[str, bytes] = {}
     for item in INCLUDE:
         path = root / item
         files = [path] if path.is_file() else sorted(p for p in path.rglob("*") if p.is_file())
         for f in files:
             rel = f.relative_to(root).as_posix()
-            data = (json.dumps(openai_mcp(root), ensure_ascii=False, indent=2) + "\n").encode() if rel == "mcp.json" else f.read_bytes()
-            entries.append((rel, data))
-    return sorted(entries)
+            if rel == "mcp.json":
+                entries[rel] = (json.dumps(openai_mcp(root), ensure_ascii=False, indent=2) + "\n").encode()
+            elif rel == "plugin.json":
+                entries[rel] = openai_manifest(root)
+            else:
+                entries[rel] = f.read_bytes()
+    if CLAUDE_ICON in icon_refs(json.loads((root / "plugin.json").read_bytes())).values():
+        entries[ZIP_ICON] = (root / CLAUDE_ICON).read_bytes()
+    return sorted(entries.items())
 
 
 def zip_bytes(entries: list[tuple[str, bytes]]) -> bytes:

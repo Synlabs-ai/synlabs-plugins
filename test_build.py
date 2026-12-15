@@ -75,9 +75,58 @@ def test_zip_has_auth_and_no_claude_files_and_is_reproducible():
     with zipfile.ZipFile(tmp) as z:
         names = set(z.namelist())
         mcp = json.loads(z.read("mcp.json"))
+        manifest = json.loads(z.read("plugin.json"))
+        icon = z.read(build.ZIP_ICON)
     assert {"plugin.json", "mcp.json", "LICENSE", "README.md"} <= names
     assert not any(n.startswith(".claude-plugin") or n in (".mcp.json", "openai-auth.json") for n in names)
     assert mcp["mcpServers"]["meetflow"]["extensions"]["com.openai"]["auth"]["type"] == "oauth"
+    # Значок лежит в папке манифеста Claude, которая в ZIP не идёт: в ZIP он под прежним именем, ссылки ведут на него
+    ui = manifest["extensions"]["com.openai"]["interface"]
+    assert ui["logo"] == ui["composerIcon"] == "./" + build.ZIP_ICON
+    assert icon == (HERE / "meetflow" / build.CLAUDE_ICON).read_bytes()
+    for key, rel in build.icon_refs(manifest).items():
+        assert rel in names, (key, rel)
+    repo = json.loads((HERE / "meetflow" / "plugin.json").read_text())
+    ui["logo"] = ui["composerIcon"] = "./" + build.CLAUDE_ICON
+    assert manifest == repo                                   # кроме ссылок на значок, манифест в ZIP тот же
+
+
+def test_meetflow_icon_is_where_the_claude_directory_looks_for_it():
+    """Правило каталога Claude (текст находки ICON_MISSING в `claude plugin validate --profile directory`): квадратный
+    PNG в .claude-plugin/icon.png, 512–2048 px по стороне, меньше 2 МБ; SVG и WebP не принимаются. Версию 1.0.5 со
+    значком в assets/icon.png каталог отклонил: «Remove the images and fonts the plugin doesn't need»."""
+    root = HERE / "meetflow"
+    assert json.loads((root / ".claude-plugin" / "plugin.json").read_text())["icon"] == "./" + build.CLAUDE_ICON
+    icon = root / build.CLAUDE_ICON
+    w, h = build.png_size(icon)
+    assert w == h and 512 <= w <= 2048 and icon.stat().st_size < 2 * 1024 * 1024
+    assert build.icon_refs(json.loads((root / "plugin.json").read_text())) == {"logo": build.CLAUDE_ICON,
+                                                                               "composerIcon": build.CLAUDE_ICON}
+
+
+def test_icon_that_would_not_reach_the_zip_is_refused():
+    root = copy_plugin()
+    shutil.copy(root / build.CLAUDE_ICON, root / "icon.png")           # значок в корне пакета в ZIP не попадает
+    p = root / "plugin.json"
+    p.write_text(p.read_text().replace("./" + build.CLAUDE_ICON, "./icon.png"))
+    assert any("is not packed" in x for x in build.check(root))
+    root = copy_plugin()
+    (root / "assets").mkdir()
+    shutil.copy(root / build.CLAUDE_ICON, root / build.ZIP_ICON)       # вторая копия картинки в папке пакета
+    assert any("second image" in x for x in build.check(root))
+
+
+def test_manifest_goes_into_zip_unchanged_when_the_icon_is_under_assets():
+    """Переписываются только ссылки на значок каталога Claude; пакет со значком в assets/ собирается как раньше."""
+    root = copy_plugin()
+    (root / "assets").mkdir()
+    shutil.move(str(root / build.CLAUDE_ICON), str(root / build.ZIP_ICON))
+    for f in (root / "plugin.json", root / ".claude-plugin" / "plugin.json"):
+        f.write_text(f.read_text().replace("./" + build.CLAUDE_ICON, "./" + build.ZIP_ICON))
+    assert build.check(root) == []
+    entries = dict(build.zip_entries(root))
+    assert entries["plugin.json"] == (root / "plugin.json").read_bytes()
+    assert entries[build.ZIP_ICON] == (root / build.ZIP_ICON).read_bytes()
 
 
 def test_callinsight_package_passes_with_read_scope_only():
