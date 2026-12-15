@@ -35,7 +35,6 @@ MeetFlow requires this of every user: see [Terms of Service](https://meetflow.sy
 | `openai-auth.json` | OpenAI build profile: OAuth (dynamic client registration) merged into the ZIP's `mcp.json` by `../build.py` |
 | `.claude-plugin/plugin.json`, `.mcp.json` | Claude plugin (Claude Code, claude.ai, Cowork) |
 | `skills/meetflow-meetings/SKILL.md` | How to answer questions about meetings with the MeetFlow tools |
-| `assets/` | Icon and logo |
 
 ## Install
 
