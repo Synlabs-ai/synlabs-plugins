@@ -71,7 +71,7 @@
               "description": "Compare managers week by week",
               "prompt": "How did each manager score over the last four weeks?",
               "tools_triggered": "get_manager_ranking",
-              "expected_behavior": "Weekly 0–10 scores for the four managers; Ethan Ramirez fell from 7.8 to 5.9 and Sofia Nguyen rose from 5.5 to 7.4."
+              "expected_behavior": "Weekly 0–10 scores for the four managers (Olivia Brooks, Ethan Ramirez, Sofia Nguyen, Noah Bennett). Ethan Ramirez falls week by week from about 7 to below 6 and is named as the one who needs coaching; Olivia Brooks stays the strongest at about 8.5."
             },
             {
               "description": "Summarize the last call with one customer",
