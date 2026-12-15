@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "callinsight",
-  "version": "1.0.4",
-  "description": "Ask ChatGPT, Codex or Claude about your sales team's calls and customer chats: AI scores, objections, deals at risk, managers and what customers say. Read-only.",
+  "version": "1.0.5",
+  "description": "Ask ChatGPT, Codex or Claude about your sales team's calls and customer chats: AI analysis, objections, deals at risk and what customers say. Read-only. CallInsight does not record calls: it analyzes recordings your company's phone system already makes, or files your company uploads. Your company must tell customers and its own employees that calls are recorded and analyzed.",
   "author": {
     "name": "SYNLABS LLC",
     "email": "support@synlabs.pro",
@@ -24,13 +24,13 @@
       "interface": {
         "displayName": "CallInsight",
         "shortDescription": "Sales call analytics",
-        "longDescription": "CallInsight records and analyzes a company's sales calls and customer chats: every conversation is transcribed, scored by AI on a 0–10 scale and linked to the customer and the CRM deal. This plugin connects CallInsight so you can ask about those calls in plain language: what happened yesterday, which warm deals are at risk and how much money is at stake, how each manager is doing week by week, which objections customers raise and how the best managers answer them, which services customers ask for, and which leads were marked wrongly in the CRM. Answers come from the company's own calls, with quotes and call numbers.\n\nThe assistant sees exactly what your CallInsight account can see: a sales manager sees only their own calls, and a marketer sees no customer names. Customer phone numbers are never sent to the assistant; it sees a stable label such as \"Phone #3f2a1\" instead and can open the customer's history by that label.\n\nAccess is read-only: the plugin cannot create, change, delete or send anything in CallInsight, and it sends nothing to customers. You sign in with your CallInsight account and approve access on CallInsight's consent screen; you can disconnect at any time in CallInsight under Connections → AI assistants. Requires a CallInsight account.",
+        "longDescription": "CallInsight analyzes recordings of a company's sales calls and its customer chats: every conversation is transcribed, analyzed by AI and linked to the customer and the CRM deal. This plugin connects CallInsight so you can ask about those calls in plain language: what happened yesterday, which warm deals are at risk and how much money is at stake, which objections customers raise and how calls that still closed answered them, which services customers ask for, how many calls were missed, and which leads were marked wrongly in the CRM. Answers come from the company's own calls, with quotes and call numbers.\n\nCallInsight does not record calls: it analyzes recordings your company's phone system already makes, or files your company uploads. Your company must tell customers and its own employees that calls are recorded and analyzed. Do not connect recordings made without the participants' knowledge.\n\nThe assistant sees exactly what your CallInsight account can see: a sales manager sees only their own calls, and a marketer sees no customer names. Customer phone numbers are never sent to the assistant; it sees a stable label such as \"Phone #3f2a1\" instead and can open the customer's history by that label.\n\nAccess is read-only: the plugin cannot create, change, delete or send anything in CallInsight, and it sends nothing to customers. You sign in with your CallInsight account and approve access on CallInsight's consent screen; you can disconnect at any time in CallInsight under Connections → AI assistants. Requires a CallInsight account.",
         "developerName": "SYNLABS LLC",
         "category": "Data & Analytics",
         "capabilities": [
           "Daily call digest",
           "Deals at risk",
-          "Manager ranking and coaching",
+          "Coaching notes on single calls",
           "Objections and customer quotes",
           "Read calls and transcripts"
         ],
@@ -41,7 +41,7 @@
         "defaultPrompt": [
           "What happened with our calls yesterday?",
           "Which deals are at risk this week, and how much money is at stake?",
-          "How did each manager score over the last four weeks?"
+          "How many calls did we miss this month, and how fast did we call back?"
         ],
         "composerIcon": "./.claude-plugin/icon.png",
         "logo": "./.claude-plugin/icon.png"
@@ -65,13 +65,13 @@
               "description": "Find price objections with quotes",
               "prompt": "Find calls where customers objected to the price and show quotes.",
               "tools_triggered": "get_objections, search_in_calls",
-              "expected_behavior": "Quotes from calls with call numbers; notes that price objections grew over four weeks and that Olivia Brooks answers them best (free inspection, 24-month warranty, itemized estimate)."
+              "expected_behavior": "Quotes from calls with call numbers; notes that price objections grew over four weeks and how the calls that still closed answered them (free inspection, 24-month warranty, itemized estimate)."
             },
             {
-              "description": "Compare managers week by week",
-              "prompt": "How did each manager score over the last four weeks?",
-              "tools_triggered": "get_manager_ranking",
-              "expected_behavior": "Weekly 0–10 scores for the four managers (Olivia Brooks, Ethan Ramirez, Sofia Nguyen, Noah Bennett). Ethan Ramirez falls week by week from about 7 to below 6 and is named as the one who needs coaching; Olivia Brooks stays the strongest at about 8.5."
+              "description": "Missed calls and call-back speed",
+              "prompt": "How many calls did we miss this month, and how fast did we call back?",
+              "tools_triggered": "get_call_handling",
+              "expected_behavior": "From the phone system log of Northgate Auto Care for the last 30 days: incoming and missed calls, how many missed callers were not called back, and the typical time to call back. Team totals only; uses only data returned by the tool."
             },
             {
               "description": "Summarize the last call with one customer",
@@ -99,7 +99,7 @@
         "commerce_description": "CallInsight does not sell products or process payments through this plugin."
       },
       "publication": {
-        "release_notes": "1.0.4: the icon moved next to the Claude manifest, where the Claude directory reads it, and the README no longer names the image file. No tool or sign-in changes: read-only access to calls, chats, AI analysis, deals at risk, managers, objections, demand and saved reports; customer phone numbers are never sent."
+        "release_notes": "1.0.5: the listing and the skill describe team totals and single-call analysis, and state that CallInsight does not record calls and that the company must tell people their calls are recorded and analyzed. One review case and one starter prompt now ask about missed calls. In Claude the server gives no per-employee breakdowns. Read-only; customer phone numbers are never sent."
       }
     }
   }
