@@ -170,7 +170,7 @@ def test_callinsight_is_read_only_in_texts_and_review_cases():
     """Пока только чтение (владелец, 13 декабря): ни описание, ни сценарии проверки не обещают действий."""
     manifest = json.loads((HERE / "callinsight" / "plugin.json").read_text())
     oa = manifest["extensions"]["com.openai"]
-    assert manifest["version"] == "1.0.4"
+    assert manifest["version"] == "1.0.5"
     assert oa["interface"]["category"] == "Data & Analytics"         # список OpenAI: plugin_category_unknown
     text = json.dumps(manifest, ensure_ascii=False) + (HERE / "callinsight" / "README.md").read_text() \
         + (HERE / "callinsight" / "skills" / "sales-call-review" / "SKILL.md").read_text()
@@ -179,6 +179,35 @@ def test_callinsight_is_read_only_in_texts_and_review_cases():
     assert "read-only" in oa["interface"]["longDescription"].lower()
     tools = " ".join(c["tools_triggered"] for c in oa["review"]["test_cases"]["positive"])
     assert "analyze" not in tools and "run_report" not in tools
+
+
+def test_callinsight_scores_no_named_employee_and_says_who_records():
+    """Каталог Claude отклонил коннектор CallInsight 15 декабря по двум пунктам политики: «Scores or ranks a named
+    employee» и «Watches or records someone else; nothing says they are told». Пакет не обещает оценок и рейтингов
+    сотрудников (в Claude сервер их и не отдаёт) и говорит, что CallInsight сам не записывает, а предупредить людей
+    обязана компания."""
+    root = HERE / "callinsight"
+    manifest = json.loads((root / "plugin.json").read_text())
+    claude = json.loads((root / ".claude-plugin" / "plugin.json").read_text())
+    readme = (root / "README.md").read_text()
+    skill = (root / "skills" / "sales-call-review" / "SKILL.md").read_text()
+    market = json.dumps(json.loads((HERE / ".claude-plugin" / "marketplace.json").read_text()))
+    said = ("no scores or rankings of individual employees", "do not rank employees")     # оговорки называют то, чего нет
+    text = " ".join(" ".join([json.dumps(manifest, ensure_ascii=False), json.dumps(claude, ensure_ascii=False), readme,
+                              skill, market]).lower().split())
+    for phrase in said:
+        assert phrase in text, phrase
+        text = text.replace(phrase, "")
+    for phrase in ("ranking", "rank ", "each manager", "best manager", "manager needs coaching", "needs coaching",
+                   "get_manager", "records and analyzes", "answers them best", "manager's week"):
+        assert phrase not in text, phrase
+    oa = manifest["extensions"]["com.openai"]
+    for case in oa["review"]["test_cases"]["positive"]:
+        assert "manager" not in case["tools_triggered"], case["description"]
+    for where in (manifest["description"], claude["description"], oa["interface"]["longDescription"], readme, skill):
+        where = " ".join(where.split())
+        assert "does not record calls" in where
+        assert "recorded and analyzed" in where
 
 
 def test_every_plugin_is_in_both_marketplaces_and_manifests_agree():
