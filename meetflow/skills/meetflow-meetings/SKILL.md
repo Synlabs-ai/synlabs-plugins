@@ -8,6 +8,9 @@ description: Answer questions about the user's MeetFlow meetings — decisions, 
 MeetFlow stores the user's meetings: summaries, saved action items, transcripts with speakers and timestamps, and, for
 projects, a record of commitments and decisions across meetings. The MeetFlow tools only read this data.
 
+These are meetings the user or their teammates recorded or uploaded to MeetFlow. MeetFlow requires its users to tell
+participants that a meeting is recorded. The tools never record, listen to or join a meeting.
+
 ## Finding the right meetings
 
 - Start from the workspace and project the user means. `list_spaces` shows the workspaces and projects the account can

@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "meetflow",
-  "version": "1.0.3",
-  "description": "Ask ChatGPT, Codex or Claude about your MeetFlow meetings: summaries, action items, transcripts, commitments and project status. Read-only.",
+  "version": "1.0.4",
+  "description": "Ask ChatGPT, Codex or Claude about your MeetFlow meetings: summaries, action items, transcripts, commitments and project status. Read-only: the plugin does not record. Tell everyone in a meeting before it is recorded.",
   "author": {
     "name": "SYNLABS LLC",
     "email": "support@synlabs.pro",
@@ -24,7 +24,7 @@
       "interface": {
         "displayName": "MeetFlow",
         "shortDescription": "Ask about your meetings",
-        "longDescription": "MeetFlow records and transcribes meetings and turns them into summaries, action items and a running record of project commitments and decisions. This plugin connects MeetFlow so you can ask about that history in plain language: what was decided in the last client call, which action items came out of a planning session, which commitments in a project are overdue and who owns them, or how a decision changed across several meetings.\n\nIt finds meetings by project, folder, date, participant, tag or text, and reads their summaries, action items and, when you ask for them, transcripts. For projects it returns the recorded status: overdue and upcoming commitments, recent decisions and risks.\n\nAccess is read-only: the plugin cannot create, change, delete or send anything in MeetFlow, and it sees only what your MeetFlow account can see. You sign in with your MeetFlow account and approve access on MeetFlow's consent screen; you can disconnect at any time in MeetFlow under Account → Connected apps. Requires a MeetFlow account with meetings.",
+        "longDescription": "MeetFlow transcribes the meetings you record or upload and turns them into summaries, action items and a running record of project commitments and decisions. This plugin connects MeetFlow so you can ask about that history in plain language: what was decided in the last client call, which action items came out of a planning session, which commitments in a project are overdue and who owns them, or how a decision changed across several meetings.\n\nIt finds meetings by project, folder, date, participant, tag or text, and reads their summaries, action items and, when you ask for them, transcripts. For projects it returns the recorded status: overdue and upcoming commitments, recent decisions and risks.\n\nAccess is read-only: the plugin cannot create, change, delete or send anything in MeetFlow, and it sees only what your MeetFlow account can see. You sign in with your MeetFlow account and approve access on MeetFlow's consent screen; you can disconnect at any time in MeetFlow under Account → Connected apps.\n\nThe plugin does not record, listen to or join meetings; it only reads meetings already in your MeetFlow account. Everyone in a meeting must be told that it is recorded: before you record or upload a meeting, tell every participant that it is being recorded and processed by MeetFlow and get their consent where the law requires it. MeetFlow's Terms of Service and Privacy Policy require this of every user.\n\nRequires a MeetFlow account with meetings.",
         "developerName": "SYNLABS LLC",
         "category": "Productivity",
         "capabilities": [
