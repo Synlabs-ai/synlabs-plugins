@@ -81,6 +81,11 @@ def schema_errors(doc: dict, name: str) -> list[str]:
 # Адреса и права должны совпадать с oauth.py продукта. Пакет только на чтение: baseScopes — одно право calls:read,
 # прод работает с выключателем только чтения, который убирает «Allow actions» со страницы согласия. defaultScopes
 # задан явно: без него портал OpenAI запоминает права, найденные на сервере при загрузке ZIP, и просит их дальше.
+#
+# Профиль входа MeetFlow (meetflow/openai-auth.json) — пояснение тоже здесь, по той же причине. Портал OpenAI берёт
+# вход только из mcp.json пакета и редактора OAuth не имеет, а схема Agent Plugins 1.0.0 не допускает расширений у
+# сервера, поэтому профиль лежит отдельным файлом и вливается в mcp.json внутри ZIP. Адреса и право
+# meetflow:meetings:read должны совпадать с backend_litestar/services/oauth_server.py продукта.
 def openai_mcp(root: Path) -> dict:
     """mcp.json для ZIP OpenAI: переносимый mcp.json + extensions из openai-auth.json."""
     mcp = json.loads((root / "mcp.json").read_text(encoding="utf-8"))
