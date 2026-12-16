@@ -1,7 +1,7 @@
 {
   "name": "meetflow",
   "displayName": "MeetFlow",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "description": "Ask ChatGPT, Codex or Claude about your MeetFlow meetings: summaries, action items, transcripts, commitments and project status. Read-only: the plugin does not record. Tell everyone in a meeting before it is recorded.",
   "author": {
     "name": "SYNLABS LLC",
